@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Package } from "@coolicons/react/duotone/regular";
+import { Package } from "@coolicons/react/duotone/round";
 import { useStore } from "@/lib/store";
 import { roleLabel, type Role } from "@/lib/types";
 import { btnPrimary, ErrorNote, Field, inputCls } from "@/components/ui";
@@ -18,8 +18,8 @@ export default function LoginPage() {
   useEffect(() => { if (!loading && user) router.replace("/"); }, [loading, user, router]);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-ink px-4 py-10">
-      <div className="w-full max-w-md rounded-[16px] bg-white p-6 sm:p-8">
+    <main className="flex min-h-dvh items-center justify-center bg-paper px-4 py-10">
+      <div className="w-full max-w-md rounded-[16px] border border-hairline bg-white shadow-sm p-6 sm:p-8">
         <div className="mb-6 flex items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-[12px] bg-teal-soft text-teal-ssr">
             <Package size={26} aria-hidden />

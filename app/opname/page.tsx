@@ -61,7 +61,7 @@ export default function OpnamePage() {
       {data.opnameSessions.length === 0 ? (
         <Empty title="Belum ada sesi opname" sub="Buat sesi pertama untuk menghitung fisik per lokasi." />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-3">
           <section className={cardCls} aria-label="Daftar sesi opname">
             <h2 className="mb-3 font-bold text-ink">Sesi</h2>
             <ul className="space-y-2">
@@ -117,7 +117,7 @@ export default function OpnamePage() {
                 </div>
 
                 {entries.length === 0 ? <Empty title="Sesi kosong" /> : (
-                  <div className="overflow-x-auto">
+                  <div className="max-w-full overflow-x-auto">
                     <table className="w-full min-w-[640px] text-left text-sm">
                       <thead>
                         <tr className="border-b border-hairline text-xs tracking-wide text-muted-ssr uppercase">
@@ -191,7 +191,7 @@ export default function OpnamePage() {
       {showCreate ? (
         <Modal title="Sesi opname baru" onClose={() => setShowCreate(false)}>
           <ErrorNote message={error} />
-          <form className="grid gap-4" onSubmit={async (e) => {
+          <form className="grid min-w-0 gap-4" onSubmit={async (e) => {
             e.preventDefault();
             await run(() => createOpname(form.title.trim(), form.locationId || null), "Sesi opname dibuat dari snapshot stok saat ini.");
             setShowCreate(false);

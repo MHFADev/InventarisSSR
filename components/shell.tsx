@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   Archive, ArrowLeftRight, ChartBarVertical, ClipboardCheck, FileText,
   History, House, LogOut, Menu, Package, QrCode, Settings, Users, X,
-} from "@coolicons/react/duotone/regular";
+} from "@coolicons/react/duotone/round";
 import { useStore } from "@/lib/store";
 import { canViewAudit } from "@/lib/rules";
 import { roleLabel, type Role } from "@/lib/types";
@@ -45,7 +45,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link key={href} href={href} onClick={onClick}
           aria-current={isActive(href) ? "page" : undefined}
           className={`flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition ${
-            isActive(href) ? "bg-teal-ssr text-white" : "text-white/75 hover:bg-ink-2 hover:text-white"}`}>
+            isActive(href) ? "bg-teal-soft text-teal-dark" : "text-muted-ssr hover:bg-paper hover:text-ink"}`}>
           <Icon size={20} aria-hidden />
           {label}
         </Link>
@@ -56,19 +56,19 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh lg:flex">
       {/* Sidebar desktop */}
-      <aside className="no-print sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-ink px-4 py-5 lg:flex">
+      <aside className="no-print sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-hairline bg-white px-4 py-5 lg:flex">
         <div className="mb-6 px-2">
-          <p className="text-base font-bold tracking-tight text-white">Inventaris SSR</p>
-          <p className="mt-0.5 text-xs text-white/60">Politeknik SSR</p>
+          <p className="text-base font-bold tracking-tight text-ink">Inventaris SSR</p>
+          <p className="mt-0.5 text-xs text-muted-ssr">Politeknik SSR</p>
         </div>
         <div className="flex-1 overflow-y-auto">{navLinks()}</div>
-        <div className="mt-4 border-t border-white/10 pt-4">
-          <p className="truncate px-2 text-sm font-semibold text-white">{user?.full_name ?? "-"}</p>
-          <p className="truncate px-2 text-xs text-white/60">
+        <div className="mt-4 border-t border-hairline pt-4">
+          <p className="truncate px-2 text-sm font-semibold text-ink">{user?.full_name ?? "-"}</p>
+          <p className="truncate px-2 text-xs text-muted-ssr">
             {user ? `${user.email} · ${roleLabel[user.role]}` : ""}
           </p>
           <button type="button" onClick={async () => { await signOut(); router.replace("/login"); }}
-            className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-white/75 hover:bg-ink-2 hover:text-white">
+            className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-muted-ssr hover:bg-paper hover:text-ink">
             <LogOut size={20} aria-hidden /> Keluar
           </button>
         </div>
@@ -76,24 +76,24 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <div className="min-w-0 flex-1">
         {/* Topbar mobile */}
-        <header className="no-print sticky top-0 z-40 flex min-h-14 items-center justify-between gap-3 bg-ink px-4 py-2 lg:hidden">
+        <header className="no-print sticky top-0 z-40 flex min-h-14 items-center justify-between gap-3 border-b border-hairline bg-white/95 px-4 py-2 backdrop-blur lg:hidden">
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-white">Inventaris SSR</p>
-            <p className="truncate text-xs text-white/60">
+            <p className="truncate text-sm font-bold text-ink">Inventaris SSR</p>
+            <p className="truncate text-xs text-muted-ssr">
               {user ? `${user.full_name} · ${roleLabel[user.role]}` : "Politeknik SSR"}
             </p>
           </div>
           <button type="button" aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
             onClick={() => setMenuOpen((v) => !v)}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-[10px] text-white hover:bg-ink-2">
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-[10px] text-ink hover:bg-paper">
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </header>
         {menuOpen ? (
-          <div className="no-print bg-ink px-4 pb-4 lg:hidden">
+          <div className="no-print border-b border-hairline bg-white px-4 pb-4 lg:hidden">
             {navLinks(() => setMenuOpen(false))}
             <button type="button" onClick={async () => { await signOut(); router.replace("/login"); }}
-              className="mt-2 flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-white/75 hover:bg-ink-2 hover:text-white">
+              className="mt-2 flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-muted-ssr hover:bg-paper hover:text-ink">
               <LogOut size={20} aria-hidden /> Keluar
             </button>
           </div>

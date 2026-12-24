@@ -100,12 +100,12 @@ export default function PengaturanPage() {
         <div role="status" className="mb-4 rounded-[10px] border-l-4 border-teal-ssr bg-teal-soft px-4 py-3 text-sm font-medium text-teal-dark">{notice}</div>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <section className={cardCls} aria-label="Identitas dan peringatan">
           <h2 className="mb-4 flex items-center gap-2 font-bold text-ink">
             <Settings size={20} className="text-teal-ssr" aria-hidden /> Instansi & peringatan
           </h2>
-          <form className="grid gap-4" onSubmit={async (e) => {
+          <form className="grid min-w-0 gap-4" onSubmit={async (e) => {
             e.preventDefault();
             await run(() => saveSettings({
               institution: { name: form.name, app_name: form.appName },
@@ -121,7 +121,7 @@ export default function PengaturanPage() {
             <Field label="Nama aplikasi">
               <input disabled={!manage} value={form.appName} onChange={(e) => setForm({ ...form, appName: e.target.value })} className={inputCls} />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid min-w-0 gap-4 sm:grid-cols-2">
               <Field label="Peringatan kedaluwarsa (hari)">
                 <input type="number" min="1" disabled={!manage} value={form.expiryDays}
                   onChange={(e) => setForm({ ...form, expiryDays: e.target.value })} className={inputCls} />
@@ -204,7 +204,7 @@ export default function PengaturanPage() {
         </section>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-3">
         {masterSection("inv_locations", "Lokasi berjenjang",
           data.locations.map((l) => ({ id: l.id, name: locationPath(l.id, data.locations), sub: l.code })))}
         {masterSection("inv_categories", "Kategori berjenjang",
@@ -220,7 +220,7 @@ export default function PengaturanPage() {
         <Modal title={`${masterModal.row ? "Ubah" : "Tambah"} ${masterModal.kind === "inv_locations" ? "lokasi" : masterModal.kind === "inv_categories" ? "kategori" : "satuan"}`}
           onClose={() => setMasterModal(null)}>
           <ErrorNote message={error} />
-          <form className="grid gap-4" onSubmit={async (e) => {
+          <form className="grid min-w-0 gap-4" onSubmit={async (e) => {
             e.preventDefault();
             const row: Record<string, unknown> = {
               ...(masterModal.row?.id ? { id: masterModal.row.id } : {}),

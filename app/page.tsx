@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import {
   Archive, ClipboardCheck, Package, TriangleWarning, Warehouse, Wrench,
-} from "@coolicons/react/duotone/regular";
+} from "@coolicons/react/duotone/round";
 import { useStore } from "@/lib/store";
 import { bookValue, fmtDate, fmtIDR, fmtNum, isLowStock, isOverdue, locationPath } from "@/lib/rules";
 import { Badge, cardCls, Empty, PageHead } from "@/components/ui";

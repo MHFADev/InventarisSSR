@@ -142,3 +142,5 @@ trigger plpgsql, login/data/mutasi ke database sungguhan, deploy.
 - Verifikasi: npm test 30/30, typecheck + build hijau, PGlite subset
   sendiri + campur induk/PKL urutan apa pun kolom persis. Belum
   deploy, belum Neon asli.
+
+- Style disamakan web PKL: token teal/ink/paper/hairline, sidebar putih aktif pill teal-soft, Duotone Round, login terang, fix overflow HP opname/pengaturan.

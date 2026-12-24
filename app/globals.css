@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0b1f1c;
-  --color-ink-2: #12302a;
-  --color-teal-ssr: #0f766e;
-  --color-teal-dark: #0b5a54;
-  --color-teal-soft: #e6f2f0;
-  --color-paper: #f4f7f6;
-  --color-hairline: #dce5e2;
+  --color-ink: #0f172a;
+  --color-ink-2: #e6f7f6;
+  --color-teal-ssr: #177e78;
+  --color-teal-dark: #0f766e;
+  --color-teal-soft: #e6f7f6;
+  --color-paper: #f4f6fb;
+  --color-hairline: #e2e8f0;
   --color-alert: #b91c1c;
   --color-alert-soft: #fdecec;
   --color-amber-ssr: #b45309;
   --color-amber-soft: #fdf3e3;
-  --color-muted-ssr: #5b6b67;
+  --color-muted-ssr: #475569;
   --font-sans: Inter, ui-sans-system, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html { scroll-behavior: smooth; }
-body { background: var(--color-paper); color: #16211e; font-family: var(--font-sans); }
+body { background: var(--color-paper); color: #0f172a; font-family: var(--font-sans); }
 * { box-sizing: border-box; }
 .kpi-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .num { font-variant-numeric: tabular-nums; }

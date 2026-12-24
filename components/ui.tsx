@@ -11,7 +11,7 @@ export const btnDanger =
 export const inputCls =
   "min-h-11 w-full rounded-[10px] border border-hairline bg-white px-3 py-2 text-sm text-ink placeholder:text-muted-ssr";
 export const labelCls = "mb-1 block text-xs font-semibold tracking-wide text-muted-ssr uppercase";
-export const cardCls = "rounded-[14px] border border-hairline bg-white p-4 sm:p-5";
+export const cardCls = "min-w-0 overflow-hidden rounded-[14px] border border-hairline bg-white p-4 sm:p-5";
 
 export function PageHead({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
   return (
