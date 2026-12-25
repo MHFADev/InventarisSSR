@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { DataType, newDb } from "pg-mem";
 import { beforeAll, describe, expect, it } from "vitest";
 import { can } from "../lib/server/access";
-import { actorFromToken, hashPassword, login, loginWithGoogle, tokenHash, verifyPassword, type Actor } from "../lib/server/auth";
+import { actorFromToken, createAppToken, exchangeAppToken, hashPassword, login, loginWithGoogle, tokenHash, verifyPassword, type Actor } from "../lib/server/auth";
 import type { Queryable, TxRunner } from "../lib/server/db";
 import {
   addProfileAccess, approveOpname, createOpname, dispatchMutation, fetchAll,
@@ -354,5 +354,18 @@ describe("login Google (hanya inv_profiles)", () => {
     await expect(loginWithGoogle(db, { sub: "g-asing", email: "asing@gmail.com" }))
       .rejects.toThrow(/belum diberi akses inventaris/);
     expect((await db.query("select count(*)::int n from users")).rows[0].n).toBe(before);
+  });
+});
+
+describe("token app sekali pakai (login Google APK)", () => {
+  it("tukar jadi sesi normal, token sama tidak bisa dipakai dua kali, sesi web biasa tidak bisa ditukar", async () => {
+    const { actor, token: webToken } = await loginWithGoogle(db, { sub: "g-owner", email: "owner@ssr.test" });
+    const appToken = await createAppToken(db, actor);
+    const exchanged = await exchangeAppToken(db, appToken);
+    expect(exchanged.actor.email).toBe("owner@ssr.test");
+    expect((await actorFromToken(db, exchanged.token))?.id).toBe(actor.id);
+    await expect(exchangeAppToken(db, appToken)).rejects.toThrow(/tidak valid atau sudah dipakai/);
+    await expect(exchangeAppToken(db, webToken)).rejects.toThrow(/tidak valid atau sudah dipakai/);
+    await expect(exchangeAppToken(db, "ngawur")).rejects.toThrow(/tidak valid/);
   });
 });

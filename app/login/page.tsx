@@ -16,7 +16,26 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => { if (!loading && user) router.replace("/"); }, [loading, user, router]);
+  // Dari APK (?app=1): sesudah login web sukses, minta token sekali
+  // pakai lalu kembali ke aplikasi lewat deep link inventaris://auth.
+  const fromApp = typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("app") === "1";
+  const backToApp = async (): Promise<boolean> => {
+    if (!fromApp) return false;
+    try {
+      const res = await fetch("/api/auth/app-token", { method: "POST" });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.token) { setError(body.error ?? "Gagal membuat token aplikasi."); return true; }
+      window.location.href = `inventaris://auth?token=${encodeURIComponent(body.token)}`;
+      return true;
+    } catch { setError("Gagal membuat token aplikasi. Periksa koneksi."); return true; }
+  };
+
+  useEffect(() => {
+    if (loading || !user) return;
+    if (fromApp) { void backToApp(); } else router.replace("/");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, user, router]);
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-paper px-4 py-10">
@@ -39,7 +58,9 @@ export default function LoginPage() {
           </div>
         ) : (
           <p className="mb-5 text-sm text-muted-ssr">
-            Masuk dengan akun inventaris yang dibuat owner/admin inventaris. Akun PKL tidak otomatis bisa masuk inventaris.
+            {fromApp
+              ? "Login untuk aplikasi Inventaris: masuk dengan Google, lalu kamu otomatis kembali ke aplikasi."
+              : "Masuk dengan akun inventaris yang dibuat owner/admin inventaris. Akun PKL tidak otomatis bisa masuk inventaris."}
           </p>
         )}
 
@@ -52,7 +73,7 @@ export default function LoginPage() {
             const err = await signIn(email, password);
             setBusy(false);
             if (err) setError(err);
-            else router.replace("/");
+            else if (!(await backToApp())) router.replace("/");
           }}
         >
           <Field label="Email">
@@ -78,7 +99,7 @@ export default function LoginPage() {
               onError={setError}
               onCredential={async (credential, nonce) => {
                 const err = await signInGoogle(credential, nonce);
-                if (!err) router.replace("/");
+                if (!err && !(await backToApp())) router.replace("/");
                 return err;
               }}
             />

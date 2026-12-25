@@ -148,3 +148,5 @@ trigger plpgsql, login/data/mutasi ke database sungguhan, deploy.
 - Login Google GIS pola PKL: verifikasi ID token server (JWKS/aud/nonce), hanya email ber-inv_profiles aktif yang masuk, relink oauth_accounts, fallback email tetap.
 
 - Env Google Client ID terpasang, redeploy.
+
+- Token app sekali pakai untuk APK: POST /api/auth/app-token (sesi web) + /api/auth/app-exchange (tukar atomik, sesi 2 menit jadi sesi 7 hari, tanpa skema baru); login ?app=1 redirect deep link inventaris://auth. Test 35/35.

@@ -98,6 +98,57 @@ async function insertSession(db: Queryable, userId: string, token: string): Prom
 }
 
 /**
+ * Token app sekali pakai (login Google dari APK via Custom Tab):
+ * sesi berumur 2 menit di tabel sessions yang sama (tanpa skema baru),
+ * terikat user yang sudah login di web. Ditukar app jadi sesi normal
+ * 7 hari; penukaran mencabut token ini secara atomik (sekali pakai).
+ */
+export const APP_TOKEN_SECONDS = 120;
+export async function createAppToken(db: Queryable, actor: Actor): Promise<string> {
+  const token = newSessionToken();
+  await db.query(
+    `insert into sessions (user_id, app, token_hash, expires_at)
+     values ($1, $2, $3, now() + ($4 || ' seconds')::interval)`,
+    [actor.id, SESSION_APP, tokenHash(token), String(APP_TOKEN_SECONDS)],
+  );
+  return token;
+}
+
+export async function exchangeAppToken(
+  db: Queryable, token: string,
+): Promise<{ actor: Actor; token: string }> {
+  if (!token) throw new ApiError(401, "Token aplikasi kosong. Ulangi login Google dari aplikasi.");
+  // Cabut atomik: hanya penukar pertama yang dapat barisnya.
+  const { rows } = await db.query(
+    `update sessions set revoked_at = now()
+      where token_hash = $1 and app = $2 and revoked_at is null
+        and expires_at > now()
+        and extract(epoch from expires_at) - extract(epoch from created_at) <= $3::int
+      returning user_id`,
+    [tokenHash(token), SESSION_APP, APP_TOKEN_SECONDS + 5],
+  );
+  const userId = rows[0]?.user_id;
+  if (!userId) throw new ApiError(401, "Token aplikasi tidak valid atau sudah dipakai/kadaluarsa. Ulangi login Google dari aplikasi.");
+  const { rows: prof } = await db.query(
+    `select u.id, u.email, p.full_name, p.role
+       from users u join inv_profiles p on p.id = u.id
+      where u.id = $1 and u.is_active and p.is_active`,
+    [userId],
+  );
+  const row = prof[0];
+  if (!row) throw new ApiError(403, "Akses inventaris akun ini nonaktif. Hubungi admin inventaris.");
+  const sessionToken = newSessionToken();
+  await insertSession(db, String(row.id), sessionToken);
+  return {
+    actor: {
+      id: String(row.id), email: String(row.email),
+      full_name: String(row.full_name || row.email), role: row.role as Role,
+    },
+    token: sessionToken,
+  };
+}
+
+/**
  * Jejak login + lockout kanonis (sama PKL): login_attempts selalu dicatat,
  * gagal beruntun mengunci users.locked_until, sukses mereset hitungan dan
  * mengisi last_login_at. Kegagalan pencatatan tidak mengubah keputusan login.
