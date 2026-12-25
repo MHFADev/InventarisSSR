@@ -146,3 +146,5 @@ trigger plpgsql, login/data/mutasi ke database sungguhan, deploy.
 - Style disamakan web PKL: token teal/ink/paper/hairline, sidebar putih aktif pill teal-soft, Duotone Round, login terang, fix overflow HP opname/pengaturan.
 
 - Login Google GIS pola PKL: verifikasi ID token server (JWKS/aud/nonce), hanya email ber-inv_profiles aktif yang masuk, relink oauth_accounts, fallback email tetap.
+
+- Env Google Client ID terpasang, redeploy.
