@@ -177,6 +177,64 @@ export async function login(
   };
 }
 
+
+/**
+ * Login Google: HANYA email/sub yang sudah punya inv_profiles aktif
+ * yang boleh masuk. Tidak pernah membuat users/inv_profiles baru —
+ * akun PKL tanpa akses inventaris ditolak 403. Sub yang belum
+ * tertaut tapi email cocok users+inv_profiles ditautkan ke
+ * oauth_accounts (relink, akun tidak digandakan).
+ */
+export async function loginWithGoogle(
+  db: Queryable,
+  identity: { sub: string; email: string },
+): Promise<{ actor: Actor; token: string }> {
+  const email = identity.email.trim().toLowerCase();
+  const { rows } = await db.query(
+    `select u.id, u.email, u.is_active as user_is_active, u.locked_until,
+            p.id as inv_id, p.full_name, p.role, p.is_active as inv_is_active,
+            o.user_id as oauth_user_id
+       from users u
+       left join inv_profiles p on p.id = u.id
+       left join oauth_accounts o
+         on o.provider = 'google' and o.provider_subject = $2
+      where lower(u.email) = $1 or o.user_id = u.id
+      order by (o.user_id = u.id) desc
+      limit 1`,
+    [email, identity.sub],
+  );
+  const row = rows[0];
+  const locked = !!row?.locked_until &&
+    new Date(row.locked_until as string).getTime() > Date.now();
+  const valid = !!row && !locked && row.user_is_active !== false;
+  await recordLoginAttempt(db, email, row ? String(row.id) : null, valid && !!row?.inv_id, locked);
+  if (!row)
+    throw new ApiError(403, "Akun Google ini belum diberi akses inventaris. Hubungi admin inventaris.");
+  if (!valid) throw new ApiError(401, "Akun ini terkunci atau nonaktif. Hubungi admin inventaris.");
+  if (!row.inv_id)
+    throw new ApiError(403, "Akun ini belum diberi akses inventaris. Hubungi admin inventaris.");
+  if (!row.inv_is_active)
+    throw new ApiError(403, "Akses inventaris akun ini nonaktif. Hubungi admin inventaris.");
+  // Relink sub ke user yang sama; konflik sub milik user lain ditolak DB.
+  await db.query(
+    `insert into oauth_accounts (user_id, provider, provider_subject, email, last_login_at)
+     values ($1, 'google', $2, $3, now())
+     on conflict (provider, provider_subject)
+     do update set last_login_at = now(), email = excluded.email
+     where oauth_accounts.user_id = excluded.user_id`,
+    [row.id, identity.sub, email],
+  );
+  const token = newSessionToken();
+  await insertSession(db, String(row.id), token);
+  return {
+    actor: {
+      id: String(row.id), email: String(row.email),
+      full_name: String(row.full_name || row.email), role: row.role as Role,
+    },
+    token,
+  };
+}
+
 export async function actorFromToken(db: Queryable, token: string | null): Promise<Actor | null> {
   if (!token) return null;
   const { rows } = await db.query(

@@ -5,9 +5,10 @@ import { Package } from "@coolicons/react/duotone/round";
 import { useStore } from "@/lib/store";
 import { roleLabel, type Role } from "@/lib/types";
 import { btnPrimary, ErrorNote, Field, inputCls } from "@/components/ui";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 export default function LoginPage() {
-  const { mode, user, loading, signIn, setDemoRole } = useStore();
+  const { mode, user, loading, signIn, signInGoogle, setDemoRole } = useStore();
   const router = useRouter();
   const [email, setEmail] = useState("");
   useEffect(() => { if (!loading) setEmail((e) => e || (mode === "demo" ? "owner@demo.ssr" : "")); }, [loading, mode]);
@@ -67,6 +68,25 @@ export default function LoginPage() {
             {busy ? "Memproses..." : "Masuk"}
           </button>
         </form>
+
+        {mode === "neon" ? (
+          <>
+            <div className="my-5 flex items-center gap-3 text-xs font-semibold tracking-wide text-muted-ssr uppercase">
+              <span className="h-px flex-1 bg-hairline" /> atau <span className="h-px flex-1 bg-hairline" />
+            </div>
+            <GoogleSignInButton
+              onError={setError}
+              onCredential={async (credential, nonce) => {
+                const err = await signInGoogle(credential, nonce);
+                if (!err) router.replace("/");
+                return err;
+              }}
+            />
+            <p className="mt-3 text-center text-xs text-muted-ssr">
+              Login Google hanya untuk email yang sudah diberi akses inventaris.
+            </p>
+          </>
+        ) : null}
 
         {mode === "demo" ? (
           <div className="mt-6 border-t border-hairline pt-4">

@@ -12,6 +12,7 @@ interface Store {
   user: SessionUser | null; data: AppData;
   demoRole: Role; setDemoRole: (r: Role) => void;
   signIn: (email: string, password: string) => Promise<string | null>;
+  signInGoogle: (credential: string, nonce: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
   resetDemo: () => void;
@@ -139,6 +140,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return err;
   }, [mode, setDemoRole, fetchServer]);
 
+
+  const signInGoogle = useCallback(async (credential: string, nonce: string): Promise<string | null> => {
+    const res = await fetch("/api/auth/google", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ credential, nonce }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return body.error ?? "Login Google gagal.";
+    setLoading(true);
+    const err = await fetchServer();
+    setLoading(false);
+    return err;
+  }, [fetchServer]);
+
   const signOut = useCallback(async () => {
     if (mode === "neon") await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
     try { localStorage.removeItem(DEMO_SESSION); } catch { /* abaikan */ }
@@ -179,7 +194,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const store: Store = {
     mode, loading, error, user, data, demoRole, setDemoRole,
-    signIn, signOut, refresh, resetDemo,
+    signIn, signInGoogle, signOut, refresh, resetDemo,
 
     saveItem: (input) => mutate(
       (d) => {

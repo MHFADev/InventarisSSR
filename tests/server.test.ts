@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { DataType, newDb } from "pg-mem";
 import { beforeAll, describe, expect, it } from "vitest";
 import { can } from "../lib/server/access";
-import { actorFromToken, hashPassword, login, tokenHash, verifyPassword, type Actor } from "../lib/server/auth";
+import { actorFromToken, hashPassword, login, loginWithGoogle, tokenHash, verifyPassword, type Actor } from "../lib/server/auth";
 import type { Queryable, TxRunner } from "../lib/server/db";
 import {
   addProfileAccess, approveOpname, createOpname, dispatchMutation, fetchAll,
@@ -338,5 +338,21 @@ describe("kontrak kanonis final sessions/users", () => {
     expect(Number(rows[0].failed_login_count)).toBe(0);
     await expect(db.query("select full_name from users limit 1")).rejects.toThrow();
     await expect(db.query("select email from inv_profiles limit 1")).rejects.toThrow();
+  });
+});
+
+describe("login Google (hanya inv_profiles)", () => {
+  it("owner ber-inv_profiles masuk + relink oauth; tanpa akses ditolak tanpa buat akun", async () => {
+    const { actor, token } = await loginWithGoogle(db, { sub: "g-owner", email: "owner@ssr.test" });
+    expect(actor.role).toBe("owner");
+    expect((await actorFromToken(db, token))?.email).toBe("owner@ssr.test");
+    // login kedua via sub tertaut tetap jalan
+    const again = await loginWithGoogle(db, { sub: "g-owner", email: "owner@ssr.test" });
+    expect(again.actor.id).toBe(actor.id);
+    // email asing: ditolak, users tidak bertambah
+    const before = (await db.query("select count(*)::int n from users")).rows[0].n;
+    await expect(loginWithGoogle(db, { sub: "g-asing", email: "asing@gmail.com" }))
+      .rejects.toThrow(/belum diberi akses inventaris/);
+    expect((await db.query("select count(*)::int n from users")).rows[0].n).toBe(before);
   });
 });
